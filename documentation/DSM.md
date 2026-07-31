@@ -87,9 +87,26 @@ $$\hat{m}(E, k) = \frac{\sum_{t \in E} \ln(s(t)) + k \cdot \mu_0}{\vert{}E\vert{
 
 ### 2.3 Varianza Combinada Posterior $\hat{\sigma}^2_E$
 
-Sea $v(E)$ la varianza muestral logarítmica sin sesgar de $E$. Para un peso de varianza $k_v > 1$ y varianza global $\sigma^2_{T_p}$:
+Sea $v(E)$ la varianza muestral logarítmica sin sesgar del conjunto $E \subseteq T_p$:
 
-$$\hat{\sigma}^2_E = \frac{(\vert{}E\vert{} - 1) \cdot v(E) + k_v \cdot \sigma^2_{T_p}}{\vert{}E\vert{} + k_v - 1}$$
+$$v(E) = \begin{cases} 
+\frac{1}{|E| - 1} \sum_{t \in E} \left( \ln(s(t)) - \overline{\ln(s)}_E \right)^2 & \text{si } |E| > 1 \\
+0 & \text{si } |E| \le 1
+\end{cases}$$
+
+Donde $\overline{\ln(s)}_E = \frac{1}{|E|} \sum_{t \in E} \ln(s(t))$.
+
+Para un peso de varianza $k_v > 1$ y varianza global del dominio $\sigma^2_{T_p}$, la varianza combinada posterior $\hat{\sigma}^2_E$ se modela mediante una función por tramos (*piecewise*) que garantiza la continuidad asintótica hacia el prior cuando la evidencia empírica es nula ($|E| = 0$):
+
+$$\hat{\sigma}^2_E = \begin{cases}
+\sigma^2_{T_p} & \text{si } |E| = 0 \\
+\frac{(|E| - 1) \cdot v(E) + k_v \cdot \sigma^2_{T_p}}{|E| + k_v - 1} & \text{si } |E| \ge 1
+\end{cases}$$
+
+#### Propiedad de Consistencia en Caso Límite
+Para $|E| = 0$, la ausencia total de observaciones empíricas hace colapsar la distribución posterior de la varianza a la varianza global del mercado:
+$$\lim_{|E| \to 0} \hat{\sigma}^2_E = \sigma^2_{T_p}$$
+Evitando la distorsión numérica de sobreestimación $\frac{k_v}{k_v - 1} \sigma^2_{T_p}$ derivada de aplicar la fórmula continua sobre muestras vacías.
 
 ---
 
