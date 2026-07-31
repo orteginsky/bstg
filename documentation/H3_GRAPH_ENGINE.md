@@ -3,8 +3,6 @@
 **Fase:** Fase 0 — Simulación Local  
 **Objetivo:** Implementar la orquestación e ingesta de datos sintéticos/reales para construir la estructura inmutable `SkillGraph` ($\mathcal{G}_{\text{BSTG}} = (V, E, W_Z, C)$), procesando coocurrencias, métricas salariales, probabilidades dirigidas y poda por umbral.
 
----
-
 ## 1. Principios de Arquitectura & Reglas de Implementación
 
 1. **Aislamiento de Abstracción de Grafos:**
@@ -15,6 +13,8 @@
    * Precálculo de matrices de soporte/coocurrencia $f(h_A)$ y $f(\{h_A, h_B\})$ para evitar recorridos redundantes $O(M^2 \cdot N)$.
 3. **Poda Rigurosa por Umbral ($\tau_{\text{threshold}}$):**
    * Filtrado inmediato de aristas con $Z(h_A \to h_B) < \tau_{\text{threshold}}$ para garantizar dispersión y optimizar búsquedas subsecuentes.
+4. **Orquestación Pura del Motor Matemático:**
+   * `graph_engine.py` se limita a orquestar las llamadas a las funciones puras del motor matemático (`src/application/`) sin implementar lógica estadística ni de recomendación personalizada.
 
 ---
 
@@ -55,13 +55,13 @@ src/
             v
 +-----------------------+
 | 3. Evaluación de      |  --> Invoca motor matemático H2:
-|    Métricas H2        |      m_hat, P_smoothed, Sim_NLP, S_hibrida,
-+-----------------------+      Delta_m_hat, S_ROI, Score Z, Confianza C
+|    Métricas H2        |      m_hat, P_conditional, P_smoothed, Sim_NLP, 
++-----------------------+      S_hibrida, Delta_m_hat, S_ROI, Score Z, C
             |
             v
 +-----------------------+
 | 4. Filtrado y Poda    |  --> Descarta aristas con Z < tau_threshold
-|    (tau_threshold)    |      Marca ColdStartFlag si |f(h_A)| < k_0
+|    (tau_threshold)    |      Marca cold_start=True si |f(h_A)| < k_0
 +-----------------------+
             |
             v
@@ -94,12 +94,13 @@ Para cada par de habilidades $h_A, h_B \in H_p$ con $h_A \neq h_B$:
 3. Invocar las funciones puras de `src/application/`:
 * `calculate_m_hat` para $f(h_A)$ y $f(\{h_A, h_B\})$.
 * `calculate_sigma_hat_squared` para la intersección.
+* `calculate_p_conditional` con $\vert{}f(h_A) \cap f(h_B)\vert{}$ y $\vert{}f(h_A)\vert{}$.
 * `calculate_p_smoothed` con $\vert{}f(h_A) \cap f(h_B)\vert{}$, $\vert{}f(h_A)\vert{}$ y $N$.
 * `calculate_cosine_similarity` sobre los vectores de embedding $e_A, e_B$.
 * `calculate_s_hybrid` con $w(\vert{}f(h_A)\vert{})$.
 * `calculate_delta_m_hat` y `calculate_s_roi`.
 * `calculate_score_z` y `calculate_transition_cost`.
-* `calculate_edge_confidence` y `build_uncertainty_metrics`.
+* `calculate_edge_confidence` (pasando `mu_sigma`) y `build_uncertainty_metrics`.
 
 
 
@@ -122,6 +123,7 @@ def build_skill_graph(
     k_v: float = 5.0,
     k_0: float = 20.0,
     k_c: float = 15.0,
+    mu_sigma: float = 0.5,
     epsilon: float = 0.01,
     gamma: float = 3.0,
     alpha: float = 1.0,
@@ -130,9 +132,9 @@ def build_skill_graph(
 ) -> SkillGraph:
     """
     Construye de manera determinista el Bayesian Skill Transition Graph (BSTG).
+    Orquesta las llamadas al motor matemático H2 sin implementar lógica estadística personalizada.
     """
     ...
-
 ```
 
 ---
@@ -144,7 +146,7 @@ def build_skill_graph(
 | **Invariante Sin Lazos** | Ninguna arista tiene `source_id == target_id`. |
 | **Asimetría Comprobada** | Comprobar que en general $Z(h_A \to h_B) \neq Z(h_B \to h_A)$. |
 | **Poda de Aristas** | Ninguna arista en `SkillGraph.edges` tiene $Z < \tau_{\text{threshold}}$. |
-| **Marcado Cold Start** | Toda arista cuyo nodo origen cumpla $ |
+| **Marcado Cold Start** | Toda arista cuyo nodo origen cumpla $|f(h_A)| < k_0$ tiene `cold_start == True`. |
 | **Integridad de Datos** | El grafo construido sobre `mock_data.json` contiene exactamente las 30 skills como nodos y un conjunto coherente de aristas ponderadas. |
 
 ---

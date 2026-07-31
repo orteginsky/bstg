@@ -218,7 +218,7 @@ Numerical stability has priority over micro-optimizations.
 Python version:
 
 ```
-3.11+
+3.13+ (3.13.5)
 ```
 
 Required:

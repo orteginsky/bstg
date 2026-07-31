@@ -2,7 +2,7 @@
 
 > **A Bayesian Graph Machine Learning engine for modeling the technology job market and recommending optimal learning paths.**
 
-[![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/)
+[![Python 3.13+](https://img.shields.io/badge/python-3.13+-blue.svg)](https://www.python.org/)
 [![Architecture](https://img.shields.io/badge/Architecture-Clean%20Architecture-green.svg)]()
 [![Status](https://img.shields.io/badge/Status-Research%20Prototype-orange.svg)]()
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)

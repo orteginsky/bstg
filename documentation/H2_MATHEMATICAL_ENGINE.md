@@ -59,13 +59,24 @@ $$\hat{\sigma}^2_E = \frac{(|E| - 1) \cdot v(E) + k_v \cdot \sigma^2_{T_p}}{|E| 
 
 
 Donde $v(E)$ es la varianza muestral logarítmica sin sesgar.
-* **Casos Límite:** Si `len(salaries) <= 1`, $v(E) = 0.0$.
+* **Casos Límite:**
+  * Si `len(salaries) == 0` ($|E| = 0$, ausencia total de evidencia observada), retorna directamente `global_log_variance` ($\sigma^2_{T_p}$).
+  * Si `len(salaries) == 1`, $v(E) = 0.0$ y la fórmula evalúa a $\sigma^2_{T_p}$.
 
 ---
 
 ### Módulo 2: Probabilidades y Semántica NLP (`src/application/probability.py`)
 
-#### 1. `calculate_p_smoothed(n_cooccurrences: int, n_source: int, total_vacancies: int, epsilon: float = 0.01) -> float`
+#### 1. `calculate_p_conditional(n_cooccurrences: int, n_source: int) -> float`
+
+* **Propósito:** Calcula la probabilidad condicional empírica dirigida sin suavizado $P(h_B \mid h_A)$.
+* **Fórmula DSM §3:**
+
+$$P(h_B \mid h_A) = \frac{|f(h_A) \cap f(h_B)|}{|f(h_A)|}$$
+
+* **Casos Límite:** Si `n_source == 0` ($|f(h_A)| = 0$), retorna `0.0`. No aplica suavizado laplaciano ni regularización; representa la frecuencia relativa empírica observada en la muestra.
+
+#### 2. `calculate_p_smoothed(n_cooccurrences: int, n_source: int, total_vacancies: int, epsilon: float = 0.01) -> float`
 
 * **Propósito:** Calcula la probabilidad condicional dirigida con suavizado laplaciano $P_{\text{smoothed}}(h_B \mid h_A)$.
 * **Fórmula DSM §3.1-3.2:**
@@ -74,7 +85,7 @@ $$P_{\text{smoothed}}(h_B \mid h_A) = \frac{|f(h_A) \cap f(h_B)| + \epsilon}{|f(
 
 
 
-#### 2. `calculate_cosine_similarity(vec_a: tuple[float, ...], vec_b: tuple[float, ...]) -> float`
+#### 3. `calculate_cosine_similarity(vec_a: tuple[float, ...], vec_b: tuple[float, ...]) -> float`
 
 * **Propósito:** Calcula la similitud coseno normada $\text{Sim}_{\text{NLP}}(h_A, h_B) \in [0, 1]$.
 * **Fórmula DSM §3.3:**
@@ -83,7 +94,7 @@ $$\text{Sim}_{\text{NLP}}(h_A, h_B) = \frac{1}{2} \left( \frac{\mathbf{e}_A \cdo
 
 
 
-#### 3. `calculate_s_hybrid(p_smoothed: float, sim_nlp: float, n_source: int, k_0: float = 20.0) -> float`
+#### 4. `calculate_s_hybrid(p_smoothed: float, sim_nlp: float, n_source: int, k_0: float = 20.0) -> float`
 
 * **Propósito:** Combina dinámicamente la evidencia empírica y la semántica mediante $w(n)$.
 * **Fórmula DSM §3.4:**
@@ -165,7 +176,7 @@ $$C(h_A \to h_B) = \left( \frac{n}{n + k_c} \right) \cdot \exp\left( -\mu_{\sigm
 
 | Módulo | Pruebas Unitarias Requeridas (`tests/test_*.py`) |
 | --- | --- |
-| `salary.py` | Validar que $ |
+| `salary.py` | Validar que $\hat{m}$ retorne $\ln(\tilde{s}_{T_p})$ ante muestras vacías y que $\hat{\sigma}^2_E = \sigma^2_{T_p}$ cuando $|E|=0$. |
 | `probability.py` | Comprobar que $P_{\text{smoothed}} \in (0, 1)$; simular $n \to 0$ (domina NLP) vs $n \to \infty$ (domina empírico). |
 | `roi.py` | Verificar simetría de la sigmoide: $\Delta \hat{m} = 0 \implies S_{\text{ROI}} = 0.5$; monotonicidad estricta. |
 | `metrics.py` | Comprobar que $w_{\text{costo}} > 0 \quad \forall Z \in (0, 1)$; verificar acotamiento de $C \in (0, 1]$. |

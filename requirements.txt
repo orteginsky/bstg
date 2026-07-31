@@ -1,0 +1,53 @@
+# ==============================================================================
+# BSTG (Bayesian Skill Transition Graph) - Requirements File
+# Compatible con Python 3.13+ (Python 3.13.5)
+# ==============================================================================
+
+# ------------------------------------------------------------------------------
+# 1. CORE DOMAIN & MODELOS DE DATOS (Hito H0, H4)
+# ------------------------------------------------------------------------------
+# Pydantic v2: Modelos e infraestructuras de dominio inmutables (`frozen=True`), 
+# Value Objects, validadores de campo y esquemas para H0 (Skill, JobVacancy, SkillEdge).
+pydantic>=2.6.0
+
+# ------------------------------------------------------------------------------
+# 2. GENERACIÓN SINTÉTICA Y SIMULACIÓN ESTADÍSTICA (Hito H1, H5)
+# ------------------------------------------------------------------------------
+# NumPy: Necesario en src/mock/generator.py (H1) para generación estocástica 
+# (distribución Zipfiana, Log-Normal, ruido Gaussiano N(0, 0.1) en embeddings R^128,
+# numpy.random.seed(42)), así como operaciones matriciales en bootstrapping (H5).
+numpy>=1.26.0
+
+# SciPy: Necesario en src/application/simulation.py (H5) para cálculos de correlación
+# de rango de Spearman (scipy.stats.spearmanr) en el Análisis de Sensibilidad (Experimento 1).
+scipy>=1.12.0
+
+# ------------------------------------------------------------------------------
+# 3. PROCESAMIENTO DE DATOS / REPORTES (Polars en reemplazo de Pandas)
+# ------------------------------------------------------------------------------
+# Polars: Alternativa moderna a Pandas (cuyo uso está prohibido en H0/H2 según AGENTS.md)
+# para manipulación de DataFrames, análisis de métricas y exportación de reportes H5.
+polars>=0.20.0
+
+# ------------------------------------------------------------------------------
+# 4. PRUEBAS UNITARIAS Y CONTROL DE CALIDAD (Hito H0, H5)
+# ------------------------------------------------------------------------------
+# Pytest: Ejecutor automatizado del suite de pruebas unitarias e integración en tests/.
+pytest>=8.0.0
+
+# MyPy: Verificación estricta de tipos estáticos (`mypy --strict` especificado en H0 checklist).
+mypy>=1.9.0
+
+# ------------------------------------------------------------------------------
+# 5. FASES FUTURAS (Comentadas para respetar la prohibición de la Fase 0 en AGENTS.md)
+# ------------------------------------------------------------------------------
+# Fase 1: Directed Web Crawler
+# playwright>=1.41.0
+#
+# Fase 2: Persistence Layer
+# sqlalchemy>=2.0.0
+# psycopg2-binary>=2.9.9
+#
+# Fase 3: REST API & Async Services
+# fastapi>=0.110.0
+# uvicorn>=0.27.0

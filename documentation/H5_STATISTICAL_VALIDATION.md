@@ -38,17 +38,22 @@ tests/
 
 ### Experimento 1: Análisis de Sensibilidad Topológica
 
-* **Propósito:** Evaluar cómo responde la estructura de $\mathcal{G}_{\text{BSTG}}$ ante variaciones en los hiperparámetros clave ($\alpha, \beta, \gamma, k_0, \tau_{\text{threshold}}$).
+* **Propósito:** Evaluar cómo responde la estructura global de $\mathcal{G}_{\text{BSTG}}$ ante variaciones sistemáticas en el conjunto completo de hiperparámetros declarados en el DSM §8.1.
 * **Pasos a Implementar:**
-1. Variar $\gamma \in [1.0, 5.0]$ con incrementos de $0.5$.
-2. Para cada configuración, construir el `SkillGraph` sobre `mock_data.json`.
-3. Registrar métricas topológicas:
-* Número total de aristas retenidas $|E|$.
-* Densidad del grafo: $\frac{|E|}{|V|(|V|-1)}$.
-* Correlación de ordenamiento de Spearman sobre las top 10 transiciones ordenadas por Score $Z$.
-
-
-4. Criterio de Aceptación: La topología no debe colapsar a $0$ aristas ni saturarse al $100\%$ dentro de los rangos de referencia del DSM v1.1.0.
+1. Realizar barridos de sensibilidad en los rangos especificados por el DSM:
+   * Exponente de probabilidad híbrida $\alpha \in [0.5, 2.0]$
+   * Exponente de ROI salarial $\beta \in [0.5, 2.0]$
+   * Factor de escala sigmoidal salarial $\gamma \in [1.0, 5.0]$
+   * Constante de semisaturación $k_0 \in [5, 50]$
+   * Umbral de poda de aristas $\tau_{\text{threshold}} \in [0.01, 0.20]$
+2. Para cada configuración de hiperparámetros, construir el `SkillGraph` sobre `mock_data.json`.
+3. Registrar y analizar los efectos sobre las siguientes métricas topológicas y estructurales:
+   * Número total de aristas retenidas $|E|$.
+   * Densidad del grafo: $\frac{|E|}{|V|(|V|-1)}$.
+   * Diámetro del grafo y distancia promedio entre pares alcanzables.
+   * Distribución de pesos de arista ($Z$ y $w_{\text{costo}}$).
+   * Estabilidad del ranking de centralidad y top 10 transiciones mediante la correlación de rango de Spearman.
+4. Criterio de Aceptación: La topología no debe colapsar a $0$ aristas ni saturarse al $100\%$ dentro de los rangos de referencia del DSM v1.1.0, manteniendo estabilidad en el ordenamiento de aristas principales.
 
 
 
@@ -106,7 +111,7 @@ tests/
 ### 4. `tests/test_optimizer.py`
 
 * **Evaluación del Criterio de Éxito de la Fase 0:**
-* Ejecutar `get_next_best_steps("python", top_k=5)` y validar que retorne 5 alternativas estructuradas.
+* Ejecutar `get_next_best_steps(graph, "python", top_k=5)` y validar que retorne 5 alternativas estructuradas de tipo `NextBestStepResult`.
 * Verificar que para cualquier ruta válida $C$, la suma de costos aditivos $-\sum \ln(Z_i)$ coincide con el producto logarítmico $-\ln(\prod Z_i)$ con una precisión de punto flotante $\le 10^{-6}$.
 
 

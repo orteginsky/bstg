@@ -123,11 +123,7 @@ Los *Value Objects* son objetos conceptuales identificados únicamente por sus a
 
 #### Tareas a realizar:
 
-1. **`ColdStartFlag` (Enum / Value Object):**
-* Tipo de bandera para la arista: `ACTIVE` vs `COLD_START` (cuando $|f(h_A)| < k_0$).
-
-
-2. **`SkillEdge` (Value Object / Struct):**
+1. **`SkillEdge` (Value Object / Struct):**
 * Representa una transición dirigida ponderada $e = (h_A \to h_B) \in E$.
 * Atributos obligatorios (contrato explícito con el DSM v1.1.0):
 * `source_id: str` ($h_A$).
@@ -143,7 +139,7 @@ Los *Value Objects* son objetos conceptuales identificados únicamente por sus a
 * `confidence: float` ($C(h_A \to h_B) \in (0, 1]$).
 * `uncertainty: UncertaintyMetrics`.
 * `sample_size: int` ($|f(h_A)|$).
-* `cold_start: bool`.
+* `cold_start: bool` (Booleano indicando si $|f(h_A)| < k_0$).
 
 
 * Validaciones:
@@ -154,7 +150,7 @@ Los *Value Objects* son objetos conceptuales identificados únicamente por sus a
 
 
 
-3. **`SkillGraph` (Agregado de Dominio):**
+2. **`SkillGraph` (Agregado de Dominio):**
 * Representa la estructura global del $\mathcal{G}_{\text{BSTG}} = (V, E)$.
 * Atributos:
 * `nodes: dict[str, Skill]` (Mapeo de `skill_id` $\to$ `Skill`).

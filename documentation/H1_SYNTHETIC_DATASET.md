@@ -126,17 +126,39 @@ Crear una estructura con los 30 nombres, IDs (slugs) y sus categorías correspon
 
 ---
 
-## 5. Matriz de Verificación y Criterios de Aceptación (Checklist)
+## 5. Carga y Deserialización del Dataset
+
+Para permitir el consumo del dataset sintético por parte de los motores de la capa de aplicación (`graph_engine.py`, `simulation.py`), el módulo `generator.py` expone la función pública de deserialización:
+
+```python
+def load_mock_data(filepath: str = "src/mock/mock_data.json") -> tuple[list[JobVacancy], list[Skill]]:
+    """
+    Lee el archivo JSON sintético desde la ruta especificada, deserializa sus secciones 
+    'vacancies' y 'skills' utilizando los modelos inmutables de Pydantic v2 de src.domain, 
+    y retorna la tupla con las colecciones validadas de objetos de dominio JobVacancy y Skill.
+    """
+    ...
+```
+
+* **Comportamiento Requerido:**
+  * Cargar el archivo JSON desde `filepath`.
+  * Instanciar y validar cada entrada contra `Skill` (`src.domain.skills.Skill`) y `JobVacancy` (`src.domain.vacancies.JobVacancy`).
+  * Elevar excepciones de validación si el esquema no coincide.
+  * Retornar `(vacancies, skills)`.
+
+---
+
+## 6. Matriz de Verificación y Criterios de Aceptación (Checklist)
 
 | Criterio | Validación |
 | --- | --- |
 | **Reproducibilidad** | El script `generator.py` con `seed=42` debe producir **exactamente** el mismo `mock_data.json` en cada ejecución. |
 | **Distribución Zipf** | Las skills *top* (`Python`, `SQL`) deben aparecer en $>50\%$ de las vacantes, mientras que skills de nicho (`Snowflake`, `Scala`) en $<10\%$. |
 | **Distribución Salarial** | Todos los salarios deben ser $>0$, con una mediana global en el rango $\$40,000 - \$50,000$ USD. |
-| **Compatibilidad H0** | El archivo `mock_data.json` debe poder ser deserializado exitosamente mediante los modelos de `src/domain/` sin lanzar excepciones de validación Pydantic. |
+| **Compatibilidad H0** | El archivo `mock_data.json` y la función `load_mock_data` deben deserializar exitosamente mediante los modelos de `src/domain/` sin lanzar excepciones de validación Pydantic. |
 
 ---
 
-## 6. Próximo Paso Operativo
+## 7. Próximo Paso Operativo
 
-Al concluir este hito, se contará con el dataset sintético oficial para alimentar el **Hito H2: Motor Matemático Puro (`src/application/`)**.
+Al concluir este hito, se contará con el dataset sintético oficial y la función de deserialización para alimentar el **Hito H2: Motor Matemático Puro (`src/application/`)**.
