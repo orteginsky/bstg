@@ -14,6 +14,30 @@
 3. **Validación Estricta:** Las reglas del negocio (e.g., salarios positivos, vectores normados, probabilidades en $[0, 1]$) se deben validar en tiempo de instanciación mediante `field_validator` y `model_validator`.
 4. **Contrato Matemático DSM v1.1.0:** Cada atributo debe corresponder directamente a la nomenclatura formal definida en el Documento de Especificación Matemática.
 
+### Domain Model Independence
+
+The models defined under `src/domain/` represent the business domain and the mathematical model described by the DSM.
+
+They are NOT ORM entities and must NEVER be interpreted as a relational database schema.
+
+Future infrastructure layers will introduce persistence models (ORM Models) responsible for mapping between:
+
+- Domain Entities
+- ORM Models
+- PostgreSQL Records
+
+The Domain Layer must remain completely independent from:
+
+- SQLAlchemy
+- SQLModel
+- Peewee
+- PostgreSQL
+- database schemas
+- migrations
+- persistence logic
+
+This separation guarantees that mathematical correctness is independent from infrastructure decisions.
+
 ---
 
 ## 2. Estructura de Archivos del Hito H0
