@@ -91,7 +91,8 @@ bstg/
 │   │   ├── DSM.md
 │   │   ├── H0_DOMAIN_DESIGN.md
 │   │   └── adapters/
-│   │       └── OCC_API.md
+│   │       ├── OCC_API.md
+│   │       └── PHASE1_CRAWLER_ARCHITECTURE.md
 │   ├── audits/
 │   │   ├── Audit_Report_v1.md
 │   │   ├── Complete_Specification_Conformance_Audit.md
@@ -190,11 +191,14 @@ In accordance with BSTG engineering principles, specific specifications serve as
 9. **[`traceability/PROMPT_TRACEABILITY.md`](file:///home/ortega/Documentos/bstg/traceability/PROMPT_TRACEABILITY.md) — Prompt Lineage SSoT**
    - *Governs:* Lineage links between AI prompt files in `prompts/` and synthesized documentation artifacts in `documentation/`.
 
+10. **[`documentation/architecture/adapters/PHASE1_CRAWLER_ARCHITECTURE.md`](file:///home/ortega/Documentos/bstg/documentation/architecture/adapters/PHASE1_CRAWLER_ARCHITECTURE.md) — Phase 1 Acquisition Architecture SSoT**
+    - *Governs:* Phase 1 OCC acquisition pipeline architecture, Clean Architecture adapter/application boundary, capability-based acquisition, raw JSONL preservation, HTTP 4xx retry matrix, and normalizer design.
+
 ---
 
 # 6. Documentation Catalog
 
-The following table catalogs all **29** Markdown documentation files present in the BSTG repository:
+The following table catalogs all **30** Markdown documentation files present in the BSTG repository:
 
 | Document | Location | Purpose | Category | Status | Version | SSoT |
 | :--- | :--- | :--- | :--- | :---: | :---: | :---: |
@@ -208,6 +212,7 @@ The following table catalogs all **29** Markdown documentation files present in 
 | **`H0_DOMAIN_DESIGN.md`** | `documentation/architecture/` | Pure domain entities & immutability specification | Architecture | Approved | NOT DOCUMENTED | **Yes** |
 | **`DATA_CONTRACTS.md`** | `documentation/architecture/` | Multi-platform pipeline data contracts | Adapter Specifications | Draft | 2.0.0-draft | **Yes** |
 | **`OCC_API.md`** | `documentation/architecture/adapters/` | OCC Mundial reverse engineering specs | Adapter Specifications | Draft | 0.1.0 | **Yes** |
+| **`PHASE1_CRAWLER_ARCHITECTURE.md`** | `documentation/architecture/adapters/` | Phase 1 OCC acquisition architecture | Adapter Specifications | Approved | 1.0.0 | **Yes** |
 | **`Audit_Report_v1.md`** | `documentation/audits/` | Architecture & math re-audit report | Audits | Resolved | 1.1.0 | No |
 | **`Complete_Specification_Conformance_Audit.md`** | `documentation/audits/` | Line-by-line DSM conformance audit | Audits | Verified | NOT DOCUMENTED | No |
 | **`Execution_and_Test_Report_v1.md`** | `documentation/audits/` | Phase 0 30/30 test suite verification report | Audits | Passed | 1.0 | No |

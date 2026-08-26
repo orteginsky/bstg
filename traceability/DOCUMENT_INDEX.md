@@ -100,6 +100,14 @@ It provides a comprehensive inventory of all documentation files, operational gu
 - **Last Update:** August 2026
 - **Document Type:** Adapter, Architecture
 
+### `PHASE1_CRAWLER_ARCHITECTURE.md`
+- **Path:** [`documentation/architecture/adapters/PHASE1_CRAWLER_ARCHITECTURE.md`](file:///home/ortega/Documentos/bstg/documentation/architecture/adapters/PHASE1_CRAWLER_ARCHITECTURE.md)
+- **Purpose:** Software architecture specification for Phase 1 OCC data acquisition pipeline. Defines capability-based acquisition, Clean Architecture adapter/application boundary, raw JSONL preservation, HTTP 4xx retry policy, and normalizer design.
+- **Status:** Approved / Architecture Freeze (Phase 1)
+- **Version:** 1.0.0
+- **Last Update:** August 2026
+- **Document Type:** Adapter, Architecture
+
 ---
 
 ## 2.4 Audit Reports (`documentation/audits/`)

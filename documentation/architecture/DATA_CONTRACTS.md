@@ -123,8 +123,8 @@ The following matrix defines the producers, consumers, and responsibilities for 
 | Contract | Stage Owner / Producer | Consumer | Primary Responsibility |
 | :--- | :--- | :--- | :--- |
 | **SearchResult** | Crawler / Search Adapter | Snapshot Downloader | Lightweight summary for job discovery & link queuing. |
-| **RawJobResource** | Snapshot Downloader / Adapter | Extractor / Parser | Preserving un-interpreted raw payload evidence. |
-| **ExtractedJob** | Extractor / Parser | Normalizer | Structuring raw resource attributes (preserving codes + text). |
+| **RawJobResource** | Snapshot Downloader / Adapter | Extractor / Parser | Preserving un-interpreted raw payload evidence (Search HTML & Offer JSON). |
+| **ExtractedJob / OCCExtractedJob** | Extractor / Parser | Normalizer | Structuring raw resource attributes (preserving platform codes + text). |
 | **CanonicalJob** | Normalizer | Repository / Mapper | Platform-agnostic, normalized representation. |
 | **JobVacancy** | Repository Mapper | Graph Builder / Engine | Immutable Domain Entity for Bayesian estimation. |
 
@@ -199,30 +199,35 @@ Extractor / Parser
 
 ---
 
-# 7. Contract 3 — ExtractedJob
+# 7. Contract 3 — ExtractedJob & Platform Implementations (OCCExtractedJob)
 
 ## Purpose
 Represents structured raw information extracted from a `RawJobResource`. 
 
 It structures field attributes directly from raw payloads (whether from DOM selectors, JSON paths, or API keys) without applying semantic domain interpretation.
 
+Concrete platform adapters implement specialized extracted job contracts subclassing or specializing `ExtractedJob` (e.g., `OCCExtractedJob` for OCC Mundial).
+
+> **Architectural Boundary Rule:**  
+> *El Adapter interpreta la semántica específica de la fuente; Application normaliza conceptos comunes del dominio.*
+
 ## Producer
-Extractor / Parser
+Extractor / Parser (Adapter Layer)
 
 ## Consumer
-Normalizer
+Normalizer (Application Layer)
 
 ## Schema Structure
 
-`ExtractedJob` is partitioned into distinct logical sections to ensure clear responsibility:
+`ExtractedJob` (and platform implementations such as `OCCExtractedJob`) is partitioned into distinct logical sections to ensure clear responsibility:
 
 ```
-ExtractedJob
+ExtractedJob / OCCExtractedJob
  ├── Identity
  ├── Platform Metadata
  ├── Vacancy
  ├── Salary
- ├── Classification
+ ├── Classification (Dual Code & Text Preservation: iwt, icat, iscat)
  ├── Requirements
  ├── Description
  └── Skills
@@ -241,7 +246,7 @@ ExtractedJob
 | Field | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
 | `extracted_at` | DateTime (UTC) | Yes | Timestamp of extraction execution. |
-| `resource_type` | String | Yes | Inherited from `RawJobResource`. |
+| `resource_type` | String | Yes | Inherited from `RawJobResource` (`"html_page"`, `"json_api"`). |
 | `adapter_version` | String | Yes | Version of the adapter/extractor used. |
 
 ### 7.3 Vacancy Section
@@ -263,22 +268,22 @@ ExtractedJob
 
 ### 7.5 Classification Section (Dual Code & Text Preservation)
 
-Platforms often yield internal numeric/alphanumeric codes along with human-readable labels (e.g., OCC returning `icat = 17` and `category_text = "Tecnologías de la Información"`). Both MUST be stored.
+Platforms often yield internal numeric/alphanumeric codes along with human-readable labels (e.g., OCC returning `icat = 17` and `category_text = "Tecnologías de la Información"`). Both MUST be stored in `OCCExtractedJob`.
 
 | Field | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `category_code` | String / Int | No | Internal category ID from platform API/payload. |
+| `category_code` | String / Int | No | Internal category ID from platform API/payload (e.g., OCC `icat`). |
 | `category_text` | String | No | Human-readable category label. |
-| `subcategory_code` | String / Int | No | Internal subcategory ID from platform API/payload. |
+| `subcategory_code` | String / Int | No | Internal subcategory ID from platform API/payload (e.g., OCC `iscat`). |
 | `subcategory_text` | String | No | Human-readable subcategory label. |
 
 ### 7.6 Requirements Section (Dual Code & Text Preservation)
 
 | Field | Type | Required | Description |
 | :--- | :--- | :--- | :--- |
-| `employment_type_code` | String / Int | No | Internal contract/employment code (e.g., `1`). |
+| `employment_type_code` | String / Int | No | Internal contract/employment code (e.g., OCC `iet = 1`). |
 | `employment_type_text` | String | No | Contract type text (e.g., `"Tiempo completo"`). |
-| `work_modality_code` | String / Int | No | Internal modality code (e.g., `iwt = 1`). |
+| `work_modality_code` | String / Int | No | Internal modality code (e.g., OCC `iwt = 1`). |
 | `work_modality_text` | String | No | Modality text (e.g., `"Home Office Mixto"`, `"Presencial"`). |
 | `education_text` | String | No | Raw required education text. |
 | `experience_text` | String | No | Raw required experience text. |
@@ -304,10 +309,17 @@ Platforms often yield internal numeric/alphanumeric codes along with human-reada
 ## Purpose
 Represents a fully normalized, platform-agnostic job vacancy. 
 
-In `CanonicalJob`, platform-specific internal codes (`icat`, `iscat`, `iwt`, etc.) are completely resolved and mapped into global domain enumerations and standard representations.
+In `CanonicalJob`, platform-specific internal codes (`icat`, `iscat`, `iwt`, etc.) are completely resolved by the source adapter and mapped into global domain enumerations and standard representations.
+
+## Key Architectural Properties of CanonicalJob
+1. **Platform-Agnostic:** `CanonicalJob` represents a normalized vacancy independent of its source platform (OCC, LinkedIn, Indeed).
+2. **Zero Source-Specific Codes:** Does NOT contain internal codes (`iwt`, `icat`, `iscat`, `ipo`, `iapo`).
+3. **Zero Framework / Protocol Dependencies:** Independent of HTTP, Playwright, BeautifulSoup, SQLAlchemy, or OCC JSON schemas.
+4. **Boundary Location:** Does NOT belong to `src/domain/`. Functions as the data contract between acquisition/adapters and the domain repository mapper (`CanonicalJob` $\to$ `JobVacancy`).
+5. **Distinct from CanonicalSkill:** `CanonicalJob` represents a normalized vacancy, whereas `CanonicalSkill` represents a normalized skill concept.
 
 ## Producer
-Normalizer
+Normalizer (Application Layer)
 
 ## Consumer
 Repositories, Domain Layer Mapper

@@ -65,3 +65,42 @@ Domain models under `src/domain/` strictly represent the business domain and DSM
 ## Consequences
 - Domain logic and mathematical contracts are 100% independent from database schemas and migrations.
 - Domain models cannot be corrupted by ORM state mutations or lazy loading side-effects.
+
+---
+
+# ADR-005: Capability-Based Acquisition Abstraction vs Rigid Technology Mandate
+
+## Status
+Accepted
+
+## Context
+Early project roadmap documentation referenced "Phase 1 - Playwright crawler" as a rigid technology choice. However, reverse engineering of OCC Mundial (`documentation/architecture/adapters/OCC_API.md`) revealed that search pages are Server-Side Rendered (SSR) HTML and detailed vacancy information is accessible via a direct public HTTP JSON endpoint (`https://oferta.occ.com.mx/offer/{job_id}/d/j`). Forcing a headless browser tool (Playwright) when lightweight HTTP GET requests suffice introduces unnecessary compute overhead, slow execution speeds, and complex driver dependencies.
+
+## Decision
+We define data acquisition in terms of **capability abstractions** (`JobSource` / `VacancyAcquisitionEngine`) within the Adapter layer rather than rigid technology choices. For Phase 1 (OCC acquisition), direct HTTP client mechanisms (`httpx` / `requests`) will be utilized to fulfill search discovery and JSON offer fetching capabilities. Playwright and browser automation remain available implementation choices under the adapter interface if future platforms or dynamic rendering requirements demand dynamic JavaScript execution.
+
+## Consequences
+- Significantly higher crawling throughput and minimal resource usage during Phase 1.
+- Clear separation between architectural acquisition capabilities and underlying transport libraries.
+- Playwright is no longer a mandatory technology dependency for basic HTTP-accessible platforms.
+
+---
+
+# ADR-006: Decoupling Acquisition Parsing from Generic Canonical Normalization
+
+## Status
+Accepted
+
+## Context
+Job platforms return raw vacancy data in proprietary formats with internal numeric identifiers (e.g. OCC returning `iwt = 1` for hybrid modality, `icat = 17` for IT category, custom JSON keys `o`, `sk`). Mixing platform-specific field parsing with domain attribute normalization causes tight coupling, making the normalization logic dependent on specific platform scrapers.
+
+## Decision
+We enforce a strict two-stage transformation pipeline between raw payloads and domain entities:
+1. **Adapter Parsing:** OCC-specific parsers extract raw HTML attributes and JSON fields into `ExtractedJob`, preserving raw internal codes (`iwt`, `icat`), raw strings, and raw payload evidence in JSONL format without domain interpretation.
+2. **Application Normalization:** A platform-agnostic normalizer accepts intermediate `ExtractedJob` instances and transforms them into standardized `CanonicalJob` objects. Normalization logic does not know or depend on whether the source was OCC, LinkedIn, or Indeed.
+
+## Consequences
+- `ExtractedJob` captures dual evidence (raw internal codes + human-readable labels) without information loss.
+- Adding support for new recruitment platforms requires building new acquisition parsers in `adapters/` while reusing 100% of downstream normalization and domain mapping logic.
+- Raw statistical evidence is safely preserved in JSONL snapshots for scientific reproducibility.
+

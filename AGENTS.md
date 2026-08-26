@@ -140,7 +140,7 @@ Responsible for translating external systems into domain models.
 Examples:
 
 - SQLAlchemy ORM
-- Playwright crawler
+- Web crawler / HTTP acquisition adapters (e.g. OCC adapter)
 - Repository implementations
 
 No business logic.
@@ -383,7 +383,7 @@ Those are future concerns.
 
 Phase 1
 
-- Playwright crawler
+- Directed Web Crawler (Capability-based acquisition: OCC HTTP / JSON adapter)
 
 Phase 2
 
